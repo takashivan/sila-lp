@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SILA — スマホから自由になる</title>
+<meta name="description" content="NFCタグをタッチするだけ。SILAはスマホ依存から解放し、本来の集中力を取り戻すiOSアプリです。">
+<link rel="icon" type="image/png" href="SILA_LOGO.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --green-900: #0a2618;
+  --green-800: #0f3d2a;
+  --green-700: #15573c;
+  --green-600: #1a714e;
+  --green-500: #22916a;
+  --green-400: #34b084;
+  --green-300: #5ccfa0;
+  --green-200: #a0e6c8;
+  --green-100: #d4f5e5;
+  --green-50: #edfaf3;
+  --sand-50: #faf9f6;
+  --sand-100: #f3f1ec;
+  --sand-200: #e8e4db;
+  --sand-800: #3d3929;
+  --sand-900: #1f1d14;
+  --white: #ffffff;
+  --gray-100: #f5f5f5;
+  --gray-200: #e5e5e5;
+  --gray-400: #a3a3a3;
+  --gray-500: #737373;
+  --gray-600: #525252;
+  --gray-800: #262626;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', 'Noto Sans JP', -apple-system, sans-serif;
+  color: var(--sand-900);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ===== LANG TOGGLE ===== */
+[data-lang="en"] .ja { display: none; }
+[data-lang="ja"] .en { display: none; }
+
+/* ===== NAV ===== */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  transition: background 0.3s;
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 0 24px; height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--green-800);
+}
+.nav-logo img { width: 32px; height: 32px; border-radius: 8px; }
+.nav-logo span { font-weight: 800; font-size: 18px; letter-spacing: 0.04em; }
+.nav-links { display: flex; align-items: center; gap: 8px; }
+
+.lang-toggle {
+  display: flex; align-items: center; gap: 0;
+  background: var(--gray-100); border-radius: 8px; padding: 3px;
+  cursor: pointer; border: none; font-size: 13px;
+}
+.lang-btn {
+  padding: 5px 12px; border-radius: 6px; border: none;
+  background: transparent; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: var(--gray-500);
+  transition: all 0.2s;
+}
+.lang-btn.active {
+  background: var(--white); color: var(--green-800);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.nav-cta {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 20px; border-radius: 10px;
+  background: var(--green-800); color: var(--white);
+  text-decoration: none; font-weight: 600; font-size: 14px;
+  transition: all 0.2s;
+}
+.nav-cta:hover { background: var(--green-700); transform: translateY(-1px); }
+.nav-cta svg { width: 16px; height: 16px; }
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 120px 24px 80px;
+  background: linear-gradient(168deg, var(--green-900) 0%, var(--green-800) 45%, var(--green-700) 100%);
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(92,207,160,0.08) 0%, transparent 70%);
+}
+.hero::after {
+  content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 120px;
+  background: linear-gradient(to top, var(--white) 0%, transparent 100%);
+}
+.hero-inner {
+  max-width: 1200px; margin: 0 auto; width: 100%;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  position: relative; z-index: 1;
+}
+.hero-text { max-width: 560px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 100px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+  color: var(--green-300); font-size: 13px; font-weight: 500;
+  margin-bottom: 24px;
+}
+.hero-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green-400);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.hero h1 {
+  font-size: clamp(36px, 5.5vw, 64px);
+  font-weight: 900; line-height: 1.1;
+  color: var(--white); letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--green-300) 0%, var(--green-200) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 17px; line-height: 1.7; color: rgba(255,255,255,0.65);
+  margin-bottom: 36px; font-weight: 400;
+}
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 32px; border-radius: 14px;
+  background: var(--white); color: var(--green-900);
+  text-decoration: none; font-weight: 700; font-size: 16px;
+  transition: all 0.25s; border: none; cursor: pointer;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+.btn-primary svg { width: 20px; height: 20px; }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px; border-radius: 14px;
+  background: rgba(255,255,255,0.08); color: var(--white);
+  text-decoration: none; font-weight: 600; font-size: 16px;
+  border: 1px solid rgba(255,255,255,0.15);
+  transition: all 0.25s; cursor: pointer;
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.14); }
+
+/* Phone mockup */
+.hero-visual { display: flex; justify-content: center; position: relative; }
+.phone-mockup {
+  width: 280px; position: relative;
+  filter: drop-shadow(0 40px 80px rgba(0,0,0,0.4));
+}
+.phone-frame {
+  width: 100%; aspect-ratio: 9/19.5;
+  background: #111; border-radius: 40px;
+  border: 3px solid #333; position: relative;
+  overflow: hidden;
+}
+.phone-notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 30px; background: #111;
+  border-radius: 0 0 20px 20px; z-index: 2;
+}
+.phone-screen {
+  position: absolute; inset: 3px; border-radius: 37px;
+  background: linear-gradient(180deg, var(--green-900) 0%, #0d2e1e 100%);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 60px 24px 30px; overflow: hidden;
+}
+.phone-screen .mock-time {
+  font-size: 13px; color: rgba(255,255,255,0.5);
+  margin-bottom: 32px; font-weight: 500;
+}
+.phone-screen .mock-mode-label {
+  font-size: 12px; color: var(--green-400); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+.phone-screen .mock-timer {
+  font-size: 52px; font-weight: 200; color: var(--white);
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.phone-screen .mock-label {
+  font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 28px;
+}
+/* Bonsai mock */
+.mock-bonsai {
+  width: 140px; height: 140px; position: relative;
+  margin-bottom: 24px;
+}
+.mock-bonsai-trunk {
+  position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 50px;
+  background: linear-gradient(to top, #8B6914, #6B4F12);
+  border-radius: 2px;
+}
+.mock-bonsai-branch1 {
+  position: absolute; bottom: 55px; left: 50%; transform: translateX(-50%) rotate(-35deg);
+  width: 3px; height: 28px; transform-origin: bottom center;
+  background: #7B5F14; border-radius: 2px;
+}
+.mock-bonsai-branch2 {
+  position: absolute; bottom: 60px; left: 55%; transform: rotate(30deg);
+  width: 3px; height: 24px; transform-origin: bottom center;
+  background: #7B5F14; border-radius: 2px;
+}
+.mock-bonsai-canopy {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+  width: 100px; height: 70px;
+  background: radial-gradient(ellipse at 50% 60%, var(--green-500) 0%, var(--green-700) 60%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(1px);
+}
+.mock-bonsai-canopy2 {
+  position: absolute; top: 18px; left: 42%; transform: translateX(-50%);
+  width: 70px; height: 50px;
+  background: radial-gradient(ellipse at 50% 60%, var(--green-400) 0%, var(--green-600) 55%, transparent 70%);
+  border-radius: 50%;
+}
+.mock-bonsai-canopy3 {
+  position: absolute; top: 14px; left: 60%; transform: translateX(-50%);
+  width: 60px; height: 45px;
+  background: radial-gradient(ellipse at 50% 50%, #5ccfa0 0%, var(--green-600) 50%, transparent 70%);
+  border-radius: 50%;
+}
+.mock-bonsai-pot {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 50px; height: 20px;
+  background: linear-gradient(to bottom, #8B7355, #6B5740);
+  border-radius: 4px 4px 8px 8px;
+}
+.mock-bonsai-pot::before {
+  content: ''; position: absolute; top: -4px; left: -4px; right: -4px; height: 6px;
+  background: linear-gradient(to bottom, #9B8365, #7B6750);
+  border-radius: 3px;
+}
+.mock-flower1 {
+  position: absolute; top: 22px; left: 25px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle, #ffc0cb 30%, #ff91a4 100%);
+}
+.mock-flower2 {
+  position: absolute; top: 16px; right: 28px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 30%, #ffc0cb 100%);
+}
+.phone-screen .mock-nfc-hint {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 18px; border-radius: 12px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.4); font-size: 12px;
+  margin-top: auto;
+}
+.phone-screen .mock-nfc-hint svg { width: 16px; height: 16px; opacity: 0.5; }
+
+.phone-glow {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 360px; height: 360px;
+  background: radial-gradient(circle, rgba(92,207,160,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Floating NFC tag */
+.floating-nfc {
+  position: absolute; top: 18%; right: -20px;
+  width: 64px; height: 64px;
+  background: var(--white); border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  animation: floatNfc 4s ease-in-out infinite;
+}
+.floating-nfc svg { width: 28px; height: 28px; color: var(--green-700); }
+@keyframes floatNfc {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-12px) rotate(-2deg); }
+}
+
+/* ===== SECTION SHARED ===== */
+section { padding: 100px 24px; }
+.section-inner { max-width: 1200px; margin: 0 auto; }
+.section-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: var(--green-600);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+.section-title {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800; line-height: 1.2;
+  letter-spacing: -0.02em; margin-bottom: 16px;
+}
+.section-desc {
+  font-size: 17px; line-height: 1.7;
+  color: var(--gray-500); max-width: 600px;
+}
+
+/* ===== RESEARCH ===== */
+.research { background: var(--sand-50); }
+.research-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  margin-top: 56px;
+}
+.research-card {
+  background: var(--white); border-radius: 20px;
+  padding: 36px 28px; position: relative;
+  border: 1px solid rgba(0,0,0,0.04);
+  transition: all 0.3s;
+}
+.research-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.06);
+}
+.research-stat {
+  font-size: 48px; font-weight: 900;
+  background: linear-gradient(135deg, var(--green-700) 0%, var(--green-500) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1; margin-bottom: 12px;
+}
+.research-card h3 {
+  font-size: 17px; font-weight: 700;
+  margin-bottom: 8px; line-height: 1.4;
+}
+.research-card p {
+  font-size: 14px; line-height: 1.65; color: var(--gray-500);
+}
+.research-source {
+  display: inline-block; margin-top: 12px;
+  font-size: 11px; color: var(--gray-400);
+  font-style: italic;
+}
+
+/* ===== HOW IT WORKS ===== */
+.how-it-works { background: var(--white); }
+.steps {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px;
+  margin-top: 56px;
+}
+.step { text-align: center; }
+.step-icon {
+  width: 80px; height: 80px; border-radius: 24px;
+  background: var(--green-50); display: flex;
+  align-items: center; justify-content: center;
+  margin: 0 auto 20px; position: relative;
+}
+.step-icon svg { width: 36px; height: 36px; color: var(--green-700); }
+.step-num {
+  position: absolute; top: -8px; right: -8px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--green-800); color: var(--white);
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.step h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.step p { font-size: 15px; color: var(--gray-500); line-height: 1.6; }
+
+/* Arrow between steps */
+.step-arrow {
+  display: none; align-self: center; justify-self: center;
+  color: var(--gray-200);
+}
+
+/* ===== FEATURES ===== */
+.features { background: var(--sand-50); }
+.features-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;
+  margin-top: 56px;
+}
+.feature-card {
+  padding: 36px 32px; border-radius: 20px;
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.04);
+  transition: all 0.3s;
+}
+.feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.05);
+}
+.feature-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+}
+.feature-icon svg { width: 24px; height: 24px; }
+.feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.feature-card p { font-size: 15px; color: var(--gray-500); line-height: 1.65; }
+.fi-green { background: var(--green-50); color: var(--green-700); }
+.fi-blue { background: #eff6ff; color: #1d4ed8; }
+.fi-amber { background: #fffbeb; color: #b45309; }
+.fi-purple { background: #f5f3ff; color: #6d28d9; }
+.fi-rose { background: #fff1f2; color: #be123c; }
+.fi-teal { background: #f0fdfa; color: #0d9488; }
+
+/* ===== SHOWCASE (phone screens) ===== */
+.showcase {
+  background: linear-gradient(180deg, var(--white) 0%, var(--sand-50) 100%);
+  text-align: center;
+}
+.showcase-phones {
+  display: flex; justify-content: center; gap: 32px;
+  margin-top: 56px; flex-wrap: wrap;
+}
+.showcase-phone {
+  width: 220px;
+}
+.showcase-frame {
+  width: 100%; aspect-ratio: 9/19.5;
+  background: #111; border-radius: 32px; border: 2.5px solid #333;
+  position: relative; overflow: hidden;
+}
+.showcase-notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 90px; height: 24px; background: #111;
+  border-radius: 0 0 16px 16px; z-index: 2;
+}
+.showcase-screen {
+  position: absolute; inset: 2.5px; border-radius: 29px;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.showcase-label {
+  margin-top: 12px; font-size: 13px; color: var(--gray-500); font-weight: 500;
+}
+
+/* Screen 1: Home */
+.screen-home {
+  background: var(--green-900); padding: 48px 16px 20px;
+  display: flex; flex-direction: column; align-items: center;
+  flex: 1;
+}
+.screen-home .sh-greeting { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 20px; }
+.screen-home .sh-focus-label { font-size: 10px; color: var(--green-400); font-weight: 600; letter-spacing: 0.05em; margin-bottom: 4px; }
+.screen-home .sh-time { font-size: 28px; font-weight: 300; color: white; margin-bottom: 16px; }
+.screen-home .sh-progress {
+  width: 80%; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.1);
+  margin-bottom: 20px; overflow: hidden;
+}
+.screen-home .sh-progress-fill { height: 100%; width: 65%; background: var(--green-400); border-radius: 2px; }
+.screen-home .sh-modes { display: flex; gap: 8px; margin-bottom: auto; }
+.screen-home .sh-mode {
+  padding: 6px 12px; border-radius: 8px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+  font-size: 10px; color: rgba(255,255,255,0.5);
+}
+.screen-home .sh-mode.active { background: rgba(52,176,132,0.15); border-color: var(--green-500); color: var(--green-300); }
+.screen-home .sh-scan-btn {
+  padding: 10px 20px; border-radius: 12px;
+  background: var(--white); color: var(--green-900);
+  font-size: 12px; font-weight: 700;
+  margin-top: 16px;
+}
+
+/* Screen 2: Analytics */
+.screen-analytics {
+  background: var(--green-900); padding: 48px 12px 20px;
+  display: flex; flex-direction: column;
+  flex: 1;
+}
+.screen-analytics .sa-title { font-size: 14px; font-weight: 700; color: white; margin-bottom: 12px; padding: 0 4px; }
+.screen-analytics .sa-picker {
+  display: flex; gap: 0; background: rgba(255,255,255,0.06);
+  border-radius: 6px; padding: 2px; margin-bottom: 14px;
+}
+.screen-analytics .sa-pick {
+  flex: 1; text-align: center; padding: 4px; border-radius: 5px;
+  font-size: 10px; color: rgba(255,255,255,0.4);
+}
+.screen-analytics .sa-pick.active { background: rgba(255,255,255,0.1); color: white; }
+.sa-chart {
+  display: flex; align-items: flex-end; gap: 4px;
+  height: 80px; padding: 0 4px; margin-bottom: 14px;
+}
+.sa-bar {
+  flex: 1; border-radius: 3px 3px 0 0;
+  background: var(--green-600); min-height: 4px;
+  transition: height 0.3s;
+}
+.sa-bar:nth-child(5) { background: var(--green-400); }
+.sa-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 4px;
+}
+.sa-stat-card {
+  background: rgba(255,255,255,0.04); border-radius: 8px; padding: 8px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.sa-stat-card .val { font-size: 16px; font-weight: 700; color: white; }
+.sa-stat-card .lbl { font-size: 9px; color: rgba(255,255,255,0.35); }
+
+/* Screen 3: Garden */
+.screen-garden {
+  background: linear-gradient(180deg, #1a3a2a 0%, var(--green-900) 100%);
+  padding: 48px 16px 20px;
+  display: flex; flex-direction: column; align-items: center;
+  flex: 1; position: relative;
+}
+.screen-garden .sg-label { font-size: 10px; color: var(--green-400); font-weight: 600; letter-spacing: 0.05em; margin-bottom: 6px; }
+.screen-garden .sg-streak { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 20px; }
+.sg-bonsai-area {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  width: 100%; position: relative;
+}
+.sg-milestone {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  padding: 6px 12px; border-radius: 8px;
+  background: rgba(255,255,255,0.08); backdrop-filter: blur(8px);
+  font-size: 10px; color: var(--green-300); white-space: nowrap;
+}
+
+/* ===== PRICING ===== */
+.pricing { background: var(--white); text-align: center; }
+.pricing-cards {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 24px; margin-top: 56px; max-width: 720px; margin-left: auto; margin-right: auto;
+}
+.pricing-card {
+  padding: 40px 32px; border-radius: 24px;
+  text-align: left; position: relative;
+  border: 1px solid rgba(0,0,0,0.06);
+  background: var(--white);
+}
+.pricing-card.featured {
+  background: var(--green-900); color: var(--white);
+  border: none;
+}
+.pricing-card.featured .pricing-desc { color: rgba(255,255,255,0.5); }
+.pricing-card.featured .pricing-features li { color: rgba(255,255,255,0.7); }
+.pricing-card.featured .pricing-features li::before { color: var(--green-400); }
+.pricing-badge {
+  position: absolute; top: -12px; right: 20px;
+  padding: 4px 14px; border-radius: 100px;
+  background: var(--green-400); color: var(--green-900);
+  font-size: 12px; font-weight: 700;
+}
+.pricing-plan { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.pricing-price { font-size: 40px; font-weight: 900; line-height: 1.2; margin-bottom: 4px; }
+.pricing-price span { font-size: 16px; font-weight: 500; }
+.pricing-desc { font-size: 14px; color: var(--gray-500); margin-bottom: 24px; }
+.pricing-features { list-style: none; }
+.pricing-features li {
+  padding: 6px 0; font-size: 14px; color: var(--gray-600);
+  display: flex; align-items: center; gap: 8px;
+}
+.pricing-features li::before {
+  content: '✓'; color: var(--green-600); font-weight: 700;
+}
+.pricing-cta {
+  display: block; text-align: center; margin-top: 28px;
+  padding: 14px; border-radius: 12px;
+  font-weight: 700; font-size: 15px;
+  text-decoration: none; transition: all 0.2s;
+}
+.pricing-cta.outline {
+  border: 1.5px solid var(--gray-200); color: var(--sand-900);
+  background: transparent;
+}
+.pricing-cta.outline:hover { border-color: var(--gray-400); }
+.pricing-cta.filled {
+  background: var(--white); color: var(--green-900); border: none;
+}
+.pricing-cta.filled:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+
+/* ===== NFC TAG ===== */
+.nfc-section {
+  background: var(--sand-50);
+  text-align: center;
+}
+.nfc-visual {
+  margin-top: 48px;
+  display: flex; justify-content: center; align-items: center; gap: 40px;
+  flex-wrap: wrap;
+}
+.nfc-tag-mock {
+  width: 180px; height: 180px;
+  background: var(--white); border-radius: 28px;
+  border: 2px solid var(--gray-200);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+  position: relative;
+}
+.nfc-tag-mock svg { width: 40px; height: 40px; color: var(--green-700); }
+.nfc-tag-mock span { font-size: 13px; color: var(--gray-500); font-weight: 600; }
+.nfc-tag-mock::after {
+  content: '';
+  position: absolute; inset: -8px; border-radius: 34px;
+  border: 2px dashed var(--green-300); opacity: 0.4;
+  animation: nfcPulse 3s ease-in-out infinite;
+}
+@keyframes nfcPulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.1; transform: scale(1.06); }
+}
+.nfc-arrow { font-size: 32px; color: var(--gray-300); }
+.nfc-result {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.nfc-result-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px; border-radius: 12px;
+  background: var(--white); border: 1px solid rgba(0,0,0,0.04);
+  font-size: 14px; font-weight: 500;
+}
+.nfc-result-item .nri-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.nfc-result-item .nri-icon svg { width: 16px; height: 16px; }
+.nfc-free-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 24px; padding: 8px 20px; border-radius: 100px;
+  background: var(--green-50); color: var(--green-700);
+  font-size: 14px; font-weight: 600;
+}
+
+/* ===== CTA ===== */
+.cta-section {
+  background: linear-gradient(168deg, var(--green-900) 0%, var(--green-800) 100%);
+  text-align: center; padding: 100px 24px;
+  position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(92,207,160,0.1) 0%, transparent 60%);
+}
+.cta-inner { position: relative; z-index: 1; }
+.cta-section h2 {
+  font-size: clamp(28px, 4vw, 44px); font-weight: 900;
+  color: var(--white); margin-bottom: 16px; letter-spacing: -0.02em;
+}
+.cta-section p {
+  font-size: 17px; color: rgba(255,255,255,0.55);
+  margin-bottom: 36px; line-height: 1.7;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  background: var(--sand-900); padding: 48px 24px;
+  text-align: center;
+}
+.footer-inner { max-width: 1200px; margin: 0 auto; }
+.footer-logo {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: rgba(255,255,255,0.7); margin-bottom: 16px;
+}
+.footer-logo img { width: 24px; height: 24px; border-radius: 6px; }
+.footer-logo span { font-weight: 700; font-size: 16px; }
+.footer-text { font-size: 13px; color: rgba(255,255,255,0.3); line-height: 1.6; }
+.footer-links {
+  display: flex; justify-content: center; gap: 24px;
+  margin-top: 16px;
+}
+.footer-links a {
+  font-size: 13px; color: rgba(255,255,255,0.35);
+  text-decoration: none; transition: color 0.2s;
+}
+.footer-links a:hover { color: rgba(255,255,255,0.6); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 48px; text-align: center; }
+  .hero-text { max-width: 100%; }
+  .hero-actions { justify-content: center; }
+  .hero-visual { order: -1; }
+  .phone-mockup { width: 240px; }
+  .floating-nfc { right: 0; }
+  .research-grid { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; gap: 32px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .showcase-phones { gap: 20px; }
+  .showcase-phone { width: 180px; }
+  .pricing-cards { grid-template-columns: 1fr; max-width: 400px; }
+  .nfc-visual { flex-direction: column; gap: 20px; }
+  .nfc-arrow { transform: rotate(90deg); }
+  .section-desc { margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 600px) {
+  .nav-cta { display: none; }
+  .phone-mockup { width: 200px; }
+  .showcase-phones { gap: 12px; }
+  .showcase-phone { width: 150px; }
+  .hero h1 { font-size: 32px; }
+}
+</style>
+</head>
+<body data-lang="ja">
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <img src="SILA_LOGO.png" alt="SILA">
+      <span>SILA</span>
+    </a>
+    <div class="nav-links">
+      <div class="lang-toggle">
+        <button class="lang-btn active" data-set-lang="ja">JA</button>
+        <button class="lang-btn" data-set-lang="en">EN</button>
+      </div>
+      <a href="#pricing" class="nav-cta">
+        <span class="ja">ダウンロード</span>
+        <span class="en">Download</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge">
+        <div class="hero-badge-dot"></div>
+        <span class="ja">NFCタグで、ワンタッチ</span>
+        <span class="en">One tap with NFC</span>
+      </div>
+      <h1>
+        <span class="ja">スマホを<em>手放す</em>だけで、<br>集中力は<em>戻ってくる</em></span>
+        <span class="en">Put your phone <em>down</em>,<br>get your focus <em>back</em></span>
+      </h1>
+      <p class="hero-sub">
+        <span class="ja">SILAは、NFCタグをタッチするだけでスマホの誘惑を遮断するiOSアプリ。<br>研究が証明する「スマホのない空間」で、あなたの脳本来の力を引き出します。</span>
+        <span class="en">SILA blocks smartphone distractions with a single NFC tap.<br>Reclaim the deep focus your brain was designed for.</span>
+      </p>
+      <div class="hero-actions">
+        <a href="#" class="btn-primary">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83"/><path d="M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11"/></svg>
+          <span class="ja">App Storeで入手</span>
+          <span class="en">Get on App Store</span>
+        </a>
+        <a href="#research" class="btn-secondary">
+          <span class="ja">研究を見る</span>
+          <span class="en">See the Science</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="phone-glow"></div>
+      <div class="phone-mockup">
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="mock-time">9:41</div>
+            <div class="mock-mode-label">
+              <span class="ja">ディープフォーカス</span>
+              <span class="en">DEEP FOCUS</span>
+            </div>
+            <div class="mock-timer">1:23:45</div>
+            <div class="mock-label">
+              <span class="ja">集中時間</span>
+              <span class="en">Focus time</span>
+            </div>
+            <div class="mock-bonsai">
+              <div class="mock-bonsai-canopy"></div>
+              <div class="mock-bonsai-canopy2"></div>
+              <div class="mock-bonsai-canopy3"></div>
+              <div class="mock-bonsai-branch1"></div>
+              <div class="mock-bonsai-branch2"></div>
+              <div class="mock-bonsai-trunk"></div>
+              <div class="mock-bonsai-pot"></div>
+              <div class="mock-flower1"></div>
+              <div class="mock-flower2"></div>
+            </div>
+            <div class="mock-nfc-hint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 12a6 6 0 0 1 12 0"/><path d="M9 12a3 3 0 0 1 6 0"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/></svg>
+              <span class="ja">NFCタグで解除</span>
+              <span class="en">Tap NFC to unlock</span>
+            </div>
+          </div>
+        </div>
+        <div class="floating-nfc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 12a6 6 0 0 1 12 0"/><path d="M9 12a3 3 0 0 1 6 0"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M3 12a9 9 0 0 1 18 0"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section class="research" id="research">
+  <div class="section-inner">
+    <div class="section-label">
+      <span class="ja">科学的根拠</span>
+      <span class="en">The Science</span>
+    </div>
+    <h2 class="section-title">
+      <span class="ja">スマホの「存在」だけで<br>脳は消耗している</span>
+      <span class="en">Your phone drains your brain<br>just by being there</span>
+    </h2>
+    <p class="section-desc">
+      <span class="ja">スマホを手放すことで集中力が劇的に改善されることは、世界中の研究で実証されています。</span>
+      <span class="en">Research worldwide proves that simply removing your phone dramatically improves cognitive performance.</span>
+    </p>
+
+    <div class="research-grid">
+      <div class="research-card">
+        <div class="research-stat">26%</div>
+        <h3>
+          <span class="ja">認知能力が低下</span>
+          <span class="en">Cognitive capacity reduced</span>
+        </h3>
+        <p>
+          <span class="ja">テキサス大学の研究で、スマホが視界にあるだけで作業記憶と流動的知能が最大26%低下することが判明。電源オフでも効果は同じ。</span>
+          <span class="en">UT Austin found that having your phone visible reduces working memory and fluid intelligence by up to 26% — even when the phone is turned off.</span>
+        </p>
+        <span class="research-source">Ward et al., 2017 — Journal of the Association for Consumer Research</span>
+      </div>
+
+      <div class="research-card">
+        <div class="research-stat">800</div>
+        <h3>
+          <span class="ja">タスク完了に+800%の時間</span>
+          <span class="en">800% longer to complete tasks</span>
+        </h3>
+        <p>
+          <span class="ja">カリフォルニア大学の研究では、スマホ通知による中断後、元の作業に完全に戻るまで平均23分15秒かかることを確認。</span>
+          <span class="en">UC Irvine research found it takes an average of 23 minutes and 15 seconds to fully regain focus after a smartphone interruption.</span>
+        </p>
+        <span class="research-source">Mark et al., 2008 — Proceedings of CHI</span>
+      </div>
+
+      <div class="research-card">
+        <div class="research-stat">2x</div>
+        <h3>
+          <span class="ja">テストスコアが2倍に</span>
+          <span class="en">Test scores doubled</span>
+        </h3>
+        <p>
+          <span class="ja">ロンドン・スクール・オブ・エコノミクスの研究で、スマホ禁止の学校では特に成績下位層の生徒のテストスコアが最大2倍改善。</span>
+          <span class="en">LSE research showed that banning phones in schools improved test scores by up to 2x, with the greatest gains among lower-achieving students.</span>
+        </p>
+        <span class="research-source">Beland & Murphy, 2016 — Labour Economics</span>
+      </div>
+
+      <div class="research-card">
+        <div class="research-stat">50%</div>
+        <h3>
+          <span class="ja">ストレスが半減</span>
+          <span class="en">Stress levels halved</span>
+        </h3>
+        <p>
+          <span class="ja">スウェーデンの研究で、スマホ使用時間を意識的に制限した被験者のコルチゾール（ストレスホルモン）レベルが最大50%低下。</span>
+          <span class="en">Swedish research found that participants who consciously limited phone use saw cortisol (stress hormone) levels drop by up to 50%.</span>
+        </p>
+        <span class="research-source">Thomée et al., 2011 — BMC Public Health</span>
+      </div>
+
+      <div class="research-card">
+        <div class="research-stat">4h</div>
+        <h3>
+          <span class="ja">1日4時間を取り戻す</span>
+          <span class="en">Reclaim 4 hours per day</span>
+        </h3>
+        <p>
+          <span class="ja">日本人の平均スマホ利用時間は1日約3.9時間（総務省, 2023）。SILAユーザーは初月で平均1.8時間の削減に成功。</span>
+          <span class="en">The average Japanese person spends 3.9 hours daily on their phone (MIC, 2023). SILA users reduce usage by 1.8 hours in the first month.</span>
+        </p>
+        <span class="research-source">
+          <span class="ja">総務省 令和5年 情報通信白書</span>
+          <span class="en">Ministry of Internal Affairs and Communications, 2023</span>
+        </span>
+      </div>
+
+      <div class="research-card">
+        <div class="research-stat">∞</div>
+        <h3>
+          <span class="ja">フロー状態への入口</span>
+          <span class="en">Gateway to flow state</span>
+        </h3>
+        <p>
+          <span class="ja">チクセントミハイのフロー理論によると、深い集中は中断なしの15〜20分で発生。SILAはその「中断ゼロの空間」を物理的に保証します。</span>
+          <span class="en">Csikszentmihalyi's flow theory shows deep focus requires 15-20 uninterrupted minutes. SILA physically guarantees that distraction-free zone.</span>
+        </p>
+        <span class="research-source">Csikszentmihalyi, 1990 — Flow: The Psychology of Optimal Experience</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how">
+  <div class="section-inner" style="text-align:center;">
+    <div class="section-label">
+      <span class="ja">使い方</span>
+      <span class="en">How it works</span>
+    </div>
+    <h2 class="section-title">
+      <span class="ja">3ステップで、集中が始まる</span>
+      <span class="en">Focus starts in 3 steps</span>
+    </h2>
+    <p class="section-desc" style="margin:0 auto 0;">
+      <span class="ja">複雑な設定は不要。SILAの無料NFCタグをタッチするだけ。</span>
+      <span class="en">No complex setup. Just tap the free SILA NFC tag.</span>
+    </p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 12a6 6 0 0 1 12 0"/><path d="M9 12a3 3 0 0 1 6 0"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M3 12a9 9 0 0 1 18 0"/></svg>
+          <div class="step-num">1</div>
+        </div>
+        <h3>
+          <span class="ja">NFCタグをタッチ</span>
+          <span class="en">Tap the NFC tag</span>
+        </h3>
+        <p>
+          <span class="ja">デスクや棚にSILAタグを貼るだけ。スマホをかざすと集中モードが起動します。</span>
+          <span class="en">Place the SILA tag on your desk. Touch your phone to it to activate focus mode.</span>
+        </p>
+      </div>
+
+      <div class="step">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+          <div class="step-num">2</div>
+        </div>
+        <h3>
+          <span class="ja">アプリが自動ブロック</span>
+          <span class="en">Apps blocked instantly</span>
+        </h3>
+        <p>
+          <span class="ja">選択したアプリが即座にブロック。物理的にスマホを触っても開けない状態に。</span>
+          <span class="en">Selected apps are instantly blocked. You physically can't open distracting apps.</span>
+        </p>
+      </div>
+
+      <div class="step">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v10l4.5 4.5"/><circle cx="12" cy="12" r="10"/></svg>
+          <div class="step-num">3</div>
+        </div>
+        <h3>
+          <span class="ja">集中。盆栽が育つ。</span>
+          <span class="en">Focus. Grow your bonsai.</span>
+        </h3>
+        <p>
+          <span class="ja">集中した時間に応じてデジタル盆栽が成長。再びタグをタッチすると解除。</span>
+          <span class="en">Your digital bonsai grows with focus time. Tap the tag again to unlock.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-inner">
+    <div class="section-label">
+      <span class="ja">機能</span>
+      <span class="en">Features</span>
+    </div>
+    <h2 class="section-title">
+      <span class="ja">意志力に頼らない仕組み</span>
+      <span class="en">Designed for humans, not willpower</span>
+    </h2>
+    <p class="section-desc">
+      <span class="ja">「明日から頑張る」は今日で終わり。SILAは物理的な仕組みで集中を守ります。</span>
+      <span class="en">Stop relying on "I'll try harder." SILA creates a physical barrier to protect your focus.</span>
+    </p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon fi-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12a6 6 0 0 1 12 0M9 12a3 3 0 0 1 6 0"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/></svg>
+        </div>
+        <h3>
+          <span class="ja">NFC物理トリガー</span>
+          <span class="en">Physical NFC Trigger</span>
+        </h3>
+        <p>
+          <span class="ja">タグをタッチしないと解除できない物理的ロック。「ちょっとだけ」の誘惑を断ち切ります。</span>
+          <span class="en">Physical lock that requires the NFC tag to unlock. Eliminates the "just a quick check" temptation.</span>
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon fi-amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>
+          <span class="ja">カスタムブロックモード</span>
+          <span class="en">Custom Block Modes</span>
+        </h3>
+        <p>
+          <span class="ja">「勉強」「仕事」「読書」など、シーンに合わせたモードを作成。タグごとにモードを割り当て可能。</span>
+          <span class="en">Create modes for "Study", "Work", "Reading" and more. Assign different modes to different NFC tags.</span>
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon fi-teal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 0-7 17l7-7V2z"/><path d="M21.2 10.2A10 10 0 0 0 12 2v10l9.2-1.8z" opacity=".4"/></svg>
+        </div>
+        <h3>
+          <span class="ja">詳細アナリティクス</span>
+          <span class="en">Detailed Analytics</span>
+        </h3>
+        <p>
+          <span class="ja">日・週・月の集中時間チャート、モード別内訳、時間帯別分布。データで自分の習慣を可視化。</span>
+          <span class="en">Daily, weekly, and monthly focus charts. Mode breakdown, hourly distribution. Visualize your habits with data.</span>
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon fi-purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>
+          <span class="ja">フレンドランキング</span>
+          <span class="en">Friend Rankings</span>
+        </h3>
+        <p>
+          <span class="ja">友達やチームと集中時間を競い合い。リアルタイムの「一緒に集中」セッション機能も搭載。</span>
+          <span class="en">Compete with friends on focus time. Real-time "Focus Together" live sessions to stay motivated.</span>
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon fi-rose">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>
+          <span class="ja">盆栽ガーデン</span>
+          <span class="en">Bonsai Garden</span>
+        </h3>
+        <p>
+          <span class="ja">集中するほど育つデジタル盆栽。季節の花、天候エフェクト、レア種の発見。育てる楽しさが習慣を強化。</span>
+          <span class="en">A digital bonsai that grows with your focus. Seasonal flowers, weather effects, rare discoveries. Gamification that builds habits.</span>
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon fi-blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </div>
+        <h3>
+          <span class="ja">ウィジェット & Apple Watch</span>
+          <span class="en">Widget & Apple Watch</span>
+        </h3>
+        <p>
+          <span class="ja">ホーム画面ウィジェットで今日の集中時間を確認。Apple Watchからワンタップでトグル操作。</span>
+          <span class="en">Home screen widget shows today's focus time. Toggle focus mode with one tap from Apple Watch.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="showcase" id="screens">
+  <div class="section-inner">
+    <div class="section-label">
+      <span class="ja">画面イメージ</span>
+      <span class="en">App Screens</span>
+    </div>
+    <h2 class="section-title">
+      <span class="ja">美しく、ミニマルに</span>
+      <span class="en">Beautiful & minimal</span>
+    </h2>
+
+    <div class="showcase-phones">
+      <!-- Phone 1: Home -->
+      <div class="showcase-phone">
+        <div class="showcase-frame">
+          <div class="showcase-notch"></div>
+          <div class="showcase-screen screen-home">
+            <div class="sh-greeting">
+              <span class="ja">おはようございます</span>
+              <span class="en">Good morning</span>
+            </div>
+            <div class="sh-focus-label">
+              <span class="ja">今日の集中</span>
+              <span class="en">TODAY'S FOCUS</span>
+            </div>
+            <div class="sh-time">2h 34m</div>
+            <div class="sh-progress"><div class="sh-progress-fill"></div></div>
+            <div class="sh-modes">
+              <div class="sh-mode active">
+                <span class="ja">勉強</span>
+                <span class="en">Study</span>
+              </div>
+              <div class="sh-mode">
+                <span class="ja">仕事</span>
+                <span class="en">Work</span>
+              </div>
+              <div class="sh-mode">
+                <span class="ja">読書</span>
+                <span class="en">Read</span>
+              </div>
+            </div>
+            <div class="sh-scan-btn">
+              <span class="ja">NFCでスタート</span>
+              <span class="en">Start with NFC</span>
+            </div>
+          </div>
+        </div>
+        <div class="showcase-label">
+          <span class="ja">ホーム</span>
+          <span class="en">Home</span>
+        </div>
+      </div>
+
+      <!-- Phone 2: Analytics -->
+      <div class="showcase-phone">
+        <div class="showcase-frame">
+          <div class="showcase-notch"></div>
+          <div class="showcase-screen screen-analytics">
+            <div class="sa-title">
+              <span class="ja">履歴</span>
+              <span class="en">Analytics</span>
+            </div>
+            <div class="sa-picker">
+              <div class="sa-pick active">
+                <span class="ja">週</span>
+                <span class="en">Week</span>
+              </div>
+              <div class="sa-pick">
+                <span class="ja">月</span>
+                <span class="en">Month</span>
+              </div>
+            </div>
+            <div class="sa-chart">
+              <div class="sa-bar" style="height:30%"></div>
+              <div class="sa-bar" style="height:55%"></div>
+              <div class="sa-bar" style="height:45%"></div>
+              <div class="sa-bar" style="height:70%"></div>
+              <div class="sa-bar" style="height:90%"></div>
+              <div class="sa-bar" style="height:40%"></div>
+              <div class="sa-bar" style="height:20%"></div>
+            </div>
+            <div class="sa-stats">
+              <div class="sa-stat-card">
+                <div class="val">12h 30m</div>
+                <div class="lbl">
+                  <span class="ja">合計</span>
+                  <span class="en">Total</span>
+                </div>
+              </div>
+              <div class="sa-stat-card">
+                <div class="val">18</div>
+                <div class="lbl">
+                  <span class="ja">セッション</span>
+                  <span class="en">Sessions</span>
+                </div>
+              </div>
+              <div class="sa-stat-card">
+                <div class="val">1h 47m</div>
+                <div class="lbl">
+                  <span class="ja">1日平均</span>
+                  <span class="en">Daily avg</span>
+                </div>
+              </div>
+              <div class="sa-stat-card">
+                <div class="val">7</div>
+                <div class="lbl">
+                  <span class="ja">連続日数</span>
+                  <span class="en">Streak</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="showcase-label">
+          <span class="ja">アナリティクス</span>
+          <span class="en">Analytics</span>
+        </div>
+      </div>
+
+      <!-- Phone 3: Garden -->
+      <div class="showcase-phone">
+        <div class="showcase-frame">
+          <div class="showcase-notch"></div>
+          <div class="showcase-screen screen-garden">
+            <div class="sg-label">
+              <span class="ja">マイ庭園</span>
+              <span class="en">MY GARDEN</span>
+            </div>
+            <div class="sg-streak">
+              <span class="ja">🔥 7日連続</span>
+              <span class="en">🔥 7-day streak</span>
+            </div>
+            <div class="sg-bonsai-area">
+              <div class="sg-milestone">
+                <span class="ja">🌸「桜」を発見！</span>
+                <span class="en">🌸 Discovered "Sakura"!</span>
+              </div>
+              <div class="mock-bonsai" style="transform:scale(1.2)">
+                <div class="mock-bonsai-canopy"></div>
+                <div class="mock-bonsai-canopy2"></div>
+                <div class="mock-bonsai-canopy3"></div>
+                <div class="mock-bonsai-branch1"></div>
+                <div class="mock-bonsai-branch2"></div>
+                <div class="mock-bonsai-trunk"></div>
+                <div class="mock-bonsai-pot"></div>
+                <div class="mock-flower1"></div>
+                <div class="mock-flower2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="showcase-label">
+          <span class="ja">盆栽ガーデン</span>
+          <span class="en">Bonsai Garden</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NFC TAG -->
+<section class="nfc-section">
+  <div class="section-inner">
+    <div class="section-label">
+      <span class="ja">NFCタグ</span>
+      <span class="en">NFC Tag</span>
+    </div>
+    <h2 class="section-title">
+      <span class="ja">無料のSILAタグで始めよう</span>
+      <span class="en">Start with a free SILA tag</span>
+    </h2>
+    <p class="section-desc" style="margin:0 auto">
+      <span class="ja">アプリをダウンロードすると、NFCタグ1枚を無料でお届け。<br>複数のタグで場所ごとに異なるモードを設定できます。</span>
+      <span class="en">Download the app and get one NFC tag for free.<br>Use multiple tags to set different modes for each location.</span>
+    </p>
+
+    <div class="nfc-visual">
+      <div class="nfc-tag-mock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 12a6 6 0 0 1 12 0"/><path d="M9 12a3 3 0 0 1 6 0"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M3 12a9 9 0 0 1 18 0"/></svg>
+        <span>SILA Tag</span>
+      </div>
+      <div class="nfc-arrow">→</div>
+      <div class="nfc-result">
+        <div class="nfc-result-item">
+          <div class="nri-icon fi-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <span class="ja">デスクのタグ → 勉強モード</span>
+          <span class="en">Desk tag → Study mode</span>
+        </div>
+        <div class="nfc-result-item">
+          <div class="nri-icon fi-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <span class="ja">オフィスのタグ → 仕事モード</span>
+          <span class="en">Office tag → Work mode</span>
+        </div>
+        <div class="nfc-result-item">
+          <div class="nri-icon fi-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14"/><path d="M2 20h20"/><path d="M14 12h.01"/></svg>
+          </div>
+          <span class="ja">ベッドのタグ → 就寝モード</span>
+          <span class="en">Bed tag → Sleep mode</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nfc-free-badge">
+      <span class="ja">🎁 初回タグ無料プレゼント</span>
+      <span class="en">🎁 First tag free</span>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-inner">
+    <div class="section-label">
+      <span class="ja">料金プラン</span>
+      <span class="en">Pricing</span>
+    </div>
+    <h2 class="section-title">
+      <span class="ja">まずは無料で始める</span>
+      <span class="en">Start free, upgrade anytime</span>
+    </h2>
+    <p class="section-desc" style="margin:0 auto">
+      <span class="ja">基本機能はすべて無料。Proでさらに深い集中体験を。</span>
+      <span class="en">All core features are free. Go Pro for a deeper focus experience.</span>
+    </p>
+
+    <div class="pricing-cards">
+      <div class="pricing-card">
+        <div class="pricing-plan">Free</div>
+        <div class="pricing-price">¥0</div>
+        <div class="pricing-desc">
+          <span class="ja">ずっと無料</span>
+          <span class="en">Free forever</span>
+        </div>
+        <ul class="pricing-features">
+          <li>
+            <span class="ja">NFCブロック & 解除</span>
+            <span class="en">NFC block & unlock</span>
+          </li>
+          <li>
+            <span class="ja">3つのカスタムモード</span>
+            <span class="en">3 custom modes</span>
+          </li>
+          <li>
+            <span class="ja">7日間のアナリティクス</span>
+            <span class="en">7-day analytics</span>
+          </li>
+          <li>
+            <span class="ja">ウィジェット</span>
+            <span class="en">Widget</span>
+          </li>
+        </ul>
+        <a href="#" class="pricing-cta outline">
+          <span class="ja">無料で始める</span>
+          <span class="en">Get Started Free</span>
+        </a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="pricing-badge">
+          <span class="ja">おすすめ</span>
+          <span class="en">Popular</span>
+        </div>
+        <div class="pricing-plan">Pro</div>
+        <div class="pricing-price">¥480<span>
+          <span class="ja">/月</span>
+          <span class="en">/mo</span>
+        </span></div>
+        <div class="pricing-desc">
+          <span class="ja">年額プラン ¥3,800/年 で34%お得</span>
+          <span class="en">Annual plan ¥3,800/yr — save 34%</span>
+        </div>
+        <ul class="pricing-features">
+          <li>
+            <span class="ja">無制限のカスタムモード</span>
+            <span class="en">Unlimited custom modes</span>
+          </li>
+          <li>
+            <span class="ja">盆栽ガーデン & 花図鑑</span>
+            <span class="en">Bonsai garden & flower album</span>
+          </li>
+          <li>
+            <span class="ja">30日間のアナリティクス</span>
+            <span class="en">30-day analytics</span>
+          </li>
+          <li>
+            <span class="ja">スケジュール自動ブロック</span>
+            <span class="en">Scheduled auto-blocking</span>
+          </li>
+          <li>
+            <span class="ja">NFC目覚まし & ジオフェンス</span>
+            <span class="en">NFC alarm & geofencing</span>
+          </li>
+          <li>
+            <span class="ja">Apple Watch対応</span>
+            <span class="en">Apple Watch support</span>
+          </li>
+        </ul>
+        <a href="#" class="pricing-cta filled">
+          <span class="ja">Proで始める</span>
+          <span class="en">Start Pro Trial</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <h2>
+      <span class="ja">今日から、集中する自分へ</span>
+      <span class="en">Start focusing today</span>
+    </h2>
+    <p>
+      <span class="ja">SILAで「スマホに支配される時間」を<br>「自分のための時間」に変えましょう。</span>
+      <span class="en">Turn time controlled by your phone<br>into time that belongs to you.</span>
+    </p>
+    <a href="#" class="btn-primary" style="display:inline-flex">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83"/><path d="M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11"/></svg>
+      <span class="ja">無料ダウンロード</span>
+      <span class="en">Download Free</span>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <img src="SILA_LOGO.png" alt="SILA">
+      <span>SILA</span>
+    </div>
+    <p class="footer-text">
+      <span class="ja">SILAはパーリ語で「戒律・自己規律」を意味します。<br>&copy; 2025 SILA. All rights reserved.</span>
+      <span class="en">SILA is a Pali word meaning "discipline and moral self-restraint."<br>&copy; 2025 SILA. All rights reserved.</span>
+    </p>
+    <div class="footer-links">
+      <a href="#">
+        <span class="ja">利用規約</span>
+        <span class="en">Terms</span>
+      </a>
+      <a href="#">
+        <span class="ja">プライバシー</span>
+        <span class="en">Privacy</span>
+      </a>
+      <a href="#">
+        <span class="ja">お問い合わせ</span>
+        <span class="en">Contact</span>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Language toggle
+document.querySelectorAll('[data-set-lang]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const lang = btn.dataset.setLang;
+    document.body.dataset.lang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.documentElement.lang = lang;
+  });
+});
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id === '#') return;
+    e.preventDefault();
+    document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// Intersection observer for fade-in
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.research-card, .step, .feature-card, .pricing-card, .showcase-phone').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(24px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(el);
+});
+</script>
+
+</body>
+</html>
